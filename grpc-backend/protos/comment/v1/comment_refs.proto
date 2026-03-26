@@ -1,0 +1,11 @@
+syntax = "proto3";
+
+package comment.v1;
+
+import "buf/validate/validate.proto";
+
+option go_package = "comment/v1;commentv1";
+
+message CommentRef {
+  string id = 1 [(buf.validate.field).string.uuid = true];
+}
