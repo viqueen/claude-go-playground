@@ -1,0 +1,17 @@
+syntax = "proto3";
+
+package comment.v1;
+
+import "buf/validate/validate.proto";
+import "content/v1/content_refs.proto";
+import "google/protobuf/timestamp.proto";
+
+option go_package = "comment/v1;commentv1";
+
+message Comment {
+  string id = 1;
+  content.v1.ContentRef content = 2;
+  string body = 3 [(buf.validate.field).string.min_len = 1];
+  google.protobuf.Timestamp created_at = 4;
+  google.protobuf.Timestamp updated_at = 5;
+}

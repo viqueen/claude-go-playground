@@ -1,0 +1,70 @@
+syntax = "proto3";
+
+package comment.v1;
+
+import "buf/validate/validate.proto";
+import "comment/v1/comment_model.proto";
+import "content/v1/content_refs.proto";
+import "google/protobuf/empty.proto";
+import "google/protobuf/field_mask.proto";
+
+option go_package = "comment/v1;commentv1";
+
+service CommentService {
+  rpc CreateComment(CreateCommentRequest) returns (CreateCommentResponse);
+  rpc GetComment(GetCommentRequest) returns (GetCommentResponse);
+  rpc ListComments(ListCommentsRequest) returns (ListCommentsResponse);
+  rpc UpdateComment(UpdateCommentRequest) returns (UpdateCommentResponse);
+  rpc DeleteComment(DeleteCommentRequest) returns (google.protobuf.Empty);
+}
+
+// Create — comment belongs to a content
+
+message CreateCommentRequest {
+  content.v1.ContentRef content = 1 [(buf.validate.field).required = true];
+  string body = 2 [(buf.validate.field).string.min_len = 1];
+}
+
+message CreateCommentResponse {
+  Comment comment = 1;
+}
+
+// Get
+
+message GetCommentRequest {
+  string id = 1 [(buf.validate.field).string.uuid = true];
+}
+
+message GetCommentResponse {
+  Comment comment = 1;
+}
+
+// List
+
+message ListCommentsRequest {
+  int32 page_size = 1 [(buf.validate.field).int32 = {gte: 0, lte: 100}];
+  string page_token = 2;
+}
+
+message ListCommentsResponse {
+  repeated Comment items = 1;
+  string next_page_token = 2;
+}
+
+// Update
+
+message UpdateCommentRequest {
+  string id = 1 [(buf.validate.field).string.uuid = true];
+  Comment comment = 2 [(buf.validate.field).required = true];
+  google.protobuf.FieldMask update_mask = 3 [(buf.validate.field).required = true];
+}
+
+message UpdateCommentResponse {
+  Comment comment = 1;
+}
+
+// Delete
+
+message DeleteCommentRequest {
+  string id = 1 [(buf.validate.field).string.uuid = true];
+}
